@@ -228,7 +228,7 @@ export default function PracticePage() {
                 {showTermsRequested && !termsVisible && (
                   <div className="text-xs text-accent animate-pulse">
                     Loading legal document...
-                  </p>
+                  </div>
                 )}
                 
                 {termsVisible && (
