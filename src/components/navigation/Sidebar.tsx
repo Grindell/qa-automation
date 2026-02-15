@@ -7,7 +7,11 @@ import {
   UserCheck, 
   Table as TableIcon, 
   MousePointer2, 
-  Layers 
+  Layers,
+  ExternalLink,
+  FileText,
+  Layout,
+  Zap
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -55,6 +59,30 @@ const navItems = [
     url: "/shadow-dom",
     icon: Layers,
     qa: "nav_link_shadow_dom",
+  },
+  {
+    title: "iFrames",
+    url: "/iframes",
+    icon: ExternalLink,
+    qa: "nav_link_iframes",
+  },
+  {
+    title: "File Ops",
+    url: "/file-ops",
+    icon: FileText,
+    qa: "nav_link_file_ops",
+  },
+  {
+    title: "Drag & Drop",
+    url: "/drag-drop",
+    icon: Layout,
+    qa: "nav_link_drag_drop",
+  },
+  {
+    title: "Dynamic Content",
+    url: "/dynamic-content",
+    icon: Zap,
+    qa: "nav_link_dynamic_content",
   },
 ]
 
