@@ -11,7 +11,8 @@ import {
   ExternalLink,
   FileText,
   Layout,
-  Zap
+  Zap,
+  ShieldCheck
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -35,6 +36,12 @@ const navItems = [
     url: "/",
     icon: LayoutDashboard,
     qa: "nav_link_dashboard",
+  },
+  {
+    title: "Practice Sandbox",
+    url: "/practice",
+    icon: ShieldCheck,
+    qa: "nav_link_practice",
   },
   {
     title: "Auth Flow",
@@ -113,7 +120,7 @@ export function AppSidebar() {
                     isActive={pathname === item.url}
                     tooltip={item.title}
                   >
-                    <Link href={item.url} qa={item.qa}>
+                    <Link href={item.url} data-testid={item.qa}>
                       <item.icon />
                       <span>{item.title}</span>
                     </Link>
