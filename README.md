@@ -2,64 +2,68 @@
 
 A professional playground for E2E automation engineers to practice with Playwright, Selenium, and Cypress.
 
-## Technical Specification: Practice Sandbox (`/practice`)
+## Technical Specification: Advanced Test Laboratory (`/practice`)
+
+This page simulates complex real-world scenarios including validation, mock network latency, and dynamic timing traps.
 
 ### Locators (`data-testid`)
+
 | Element | Attribute | Description |
 | :--- | :--- | :--- |
-| Email Input | `email-input` | Registration form email field |
-| Password Input | `password-input` | Registration form password field |
-| Email Error | `email-error` | Validation message for email |
-| Password Error | `password-error` | Validation message for password |
-| Submit Button | `register-button` | Primary action button for registration |
-| Success Message | `success-message` | Appears after valid registration |
-| Delayed Button | `delayed-action-button` | Appears after 3 seconds of page load |
-| Secret Checkbox | `show-secret-checkbox` | Trigger for hidden content |
-| Secret Text | `secret-text` | Hidden content revealed after delay |
-| Hover Menu | `hover-menu-container` | Container for hover interactions |
-| Hover Trigger | `hover-trigger` | Button to trigger hover menu |
-| Hover Content | `hover-content` | Menu revealed on hover |
+| Email Input | `email-input` | Registration email field |
+| Password Input | `password-input` | Registration password field |
+| Email Error | `email-error` | Validation label for email |
+| Password Error | `password-error` | Validation label for password |
+| Submit Button | `submit-btn` | Primary action button (disabled until valid) |
+| Loading Spinner | `loading-spinner` | Visible for 2s after clicking submit |
+| Success Message | `success-msg` | Appears after successful mock registration |
+| Server Error | `server-error` | Appears if email is `admin@test.com` |
+| Delayed Button | `delayed-button` | Appears exactly 5 seconds after page load |
+| Terms Checkbox | `terms-checkbox` | Trigger for terms reveal |
+| Terms Block | `terms-block` | Container for terms text (appears after 2s delay) |
+| Accept Button | `accept-terms-btn` | Button inside the revealed terms block |
+| Confirm Trigger | `confirm-trigger` | Triggers a `window.confirm` dialog |
 
-### Validation Rules
-- **Email**: Must match standard email regex.
-- **Password**: 
-  - Minimum 8 characters.
-  - At least 1 uppercase letter.
-  - At least 1 digit.
-- **Button State**: Submit button is `disabled` until all fields pass validation.
+### Password Validation Rules
+The password field implements strict validation:
+- **Length**: Minimum 8 characters.
+- **Case**: At least one uppercase letter.
+- **Digits**: At least one numeric digit.
+- **Special**: At least one special character (e.g., `!@#$%^&*`).
 
-### Dynamic Behaviors
-1. **Initial Load Delay**: `delayed-action-button` is injected into the DOM exactly 3 seconds after the component mounts.
-2. **Async Reveal**: Checking `show-secret-checkbox` triggers a 2-second timeout before `secret-text` is displayed.
-3. **Pure CSS/State Hover**: The admin menu items are hidden by default and only become visible when the mouse pointer enters the `hover-menu-container`.
+### Mock Server Behaviors
+1. **Latency**: Clicking "Register" triggers a 2-second `isLoading` state to simulate a slow API.
+2. **Success**: Any valid email (except the reserved one) returns a success message.
+3. **Collision Error**: Using `admin@test.com` triggers a "User already exists" error.
+
+### Automation Challenges
+1. **Waiting for Appearance**: The `delayed-button` requires a dynamic wait (5 seconds).
+2. **Hidden Triggers**: The `accept-terms-btn` is hidden behind a checkbox and an async delay.
+3. **Dialog Handling**: The `confirm-trigger` requires the test driver to accept/dismiss a native browser dialog.
 
 ## Python + Playwright Test Scenarios
 
-### Scenario 1: Complex Form Validation
-**Goal**: Verify the dynamic disabled state and error messaging.
-1. Navigate to `/practice`.
-2. Enter an invalid email (e.g., "test@com").
-3. Verify `data-testid="email-error"` is visible.
-4. Enter a password without an uppercase letter.
-5. Verify `data-testid="password-error"` is visible.
-6. Verify `data-testid="register-button"` has the `disabled` property.
-7. Correct the fields and verify the button becomes enabled.
+### Scenario 1: The "Admin" Collision Edge Case
+**Goal**: Verify server-side error simulation.
+1. Fill Email with `admin@test.com`.
+2. Fill a valid Password (e.g., `Secret123!`).
+3. Click `submit-btn`.
+4. Assert `loading-spinner` is visible.
+5. Wait for `server-error` to appear and verify text matches "User already exists".
 
-### Scenario 2: Race Condition (Waiting for Elements)
-**Goal**: Test handling of elements that don't exist immediately.
-1. Navigate to `/practice`.
-2. Attempt to click `data-testid="delayed-action-button"` immediately (should fail if no wait is implemented).
-3. Use `page.wait_for_selector("[data-testid='delayed-action-button']", timeout=5000)`.
-4. Click the button once it appears.
+### Scenario 2: Async Terms Acceptance
+**Goal**: Handle state transitions and visibility.
+1. Locate `terms-checkbox` and click it.
+2. Wait for `terms-block` to become visible (accounting for the 2s delay).
+3. Click `accept-terms-btn`.
+4. Verify the block is still visible or check for internal state changes.
 
-### Scenario 3: Async Checkbox & Hidden Content
-**Goal**: Handle state transitions with intentional delays.
-1. Navigate to `/practice`.
-2. Click `data-testid="show-secret-checkbox"`.
-3. Verify `data-testid="secret-loading"` appears.
-4. Verify `data-testid="secret-text"` is NOT visible initially.
-5. Wait for `data-testid="secret-text"` to appear.
-6. Assert the text contains the string "prefer-data-testid".
+### Scenario 3: Browser Dialog Interaction
+**Goal**: Handle native JS alerts/confirms.
+1. Set up a listener for the `dialog` event in Playwright.
+2. Click `confirm-trigger`.
+3. Dismiss the dialog via the automation script.
+4. Verify the page remains stable after dismissal.
 
 ---
 © 2025 TestBench - Professional QA Sandbox
